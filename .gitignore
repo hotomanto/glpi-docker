@@ -1,0 +1,11 @@
+# Volumes de données persistantes
+db/
+data_glpi/
+
+# Docker
+.env
+*.log
+
+# Windows
+Thumbs.db
+Desktop.ini

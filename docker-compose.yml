@@ -1,0 +1,60 @@
+services:
+  glpi-db:
+    image: mariadb:10.11
+    container_name: glpi-db
+    hostname: glpi-db
+    restart: unless-stopped
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=512M
+    environment:
+      TZ: Europe/Brussels
+      MARIADB_ROOT_PASSWORD: ChangeMeRootPassword
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: ChangeMeGlpiPassword
+    volumes:
+#      - /etc/timezone:/etc/timezone:ro
+#      - /etc/localtime:/etc/localtime:ro
+      - ./db:/var/lib/mysql
+    networks:
+      glpi_net:
+        ipv4_address: 172.16.0.10
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+
+  glpi:
+    image: diouxx/glpi
+    container_name: glpi
+    hostname: glpi
+    restart: unless-stopped
+    depends_on:
+      glpi-db:
+        condition: service_healthy
+    ports:
+      - "8084:80"
+      - "63354:62354"
+    environment:
+      - TIMEZONE=Europe/Brussels
+      - TZ=Europe/Brussels
+    volumes:
+#      - /etc/timezone:/etc/timezone:ro
+#      - /etc/localtime:/etc/localtime:ro
+      - ./data_glpi:/var/www/html/glpi
+    networks:
+      glpi_net:
+        ipv4_address: 172.16.0.20
+
+networks:
+  glpi_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.0.0/24
+          gateway: 172.16.0.1
