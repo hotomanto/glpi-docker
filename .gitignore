@@ -1,6 +1,6 @@
-# Volumes de données persistantes
-db/
-data_glpi/
+# Volumes de données persistantes (autorisés pour structure)
+# db/
+# data_glpi/
 
 # Docker
 .env
